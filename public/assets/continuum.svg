@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="620" viewBox="0 0 660 620" fill="none">
+  <defs>
+    <radialGradient id="base" cx=".54" cy=".53" r=".62"><stop stop-color="#583c87"/><stop offset=".65" stop-color="#29204e"/><stop offset="1" stop-color="#171329"/></radialGradient>
+    <radialGradient id="wash"><stop stop-color="#c68bff" stop-opacity=".45"/><stop offset="1" stop-color="#c68bff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="silk" x1="-103" y1="-196" x2="114" y2="1" gradientUnits="userSpaceOnUse"><stop stop-color="#f7e4ff"/><stop offset=".22" stop-color="#c9a2fc"/><stop offset=".51" stop-color="#9175eb"/><stop offset=".69" stop-color="#5546b9"/><stop offset=".86" stop-color="#2d245e"/><stop offset="1" stop-color="#e1c8ff"/></linearGradient>
+    <linearGradient id="mint" x1="-100" y1="-188" x2="108" y2="18" gradientUnits="userSpaceOnUse"><stop stop-color="#edffe9"/><stop offset=".2" stop-color="#d3ffd4"/><stop offset=".45" stop-color="#90e5c4"/><stop offset=".7" stop-color="#47869d"/><stop offset="1" stop-color="#2c2c64"/></linearGradient>
+    <linearGradient id="thread" x1="-55" y1="-199" x2="10" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".12"/><stop offset=".27" stop-color="#fff" stop-opacity=".7"/><stop offset=".84" stop-color="#e7fff6" stop-opacity=".14"/><stop offset="1" stop-color="#e7fff6" stop-opacity=".64"/></linearGradient>
+    <radialGradient id="center"><stop stop-color="#fbffe8"/><stop offset=".6" stop-color="#c9ffd7"/><stop offset="1" stop-color="#77d3af"/></radialGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 28V0h28" stroke="#cabce9" stroke-opacity=".11" stroke-width=".75"/></pattern>
+    <filter id="shadow" x="-35%" y="-35%" width="170%" height="170%"><feDropShadow dx="0" dy="20" stdDeviation="26" flood-color="#100924" flood-opacity=".8"/></filter>
+    <path id="blade" d="M0 0C-62-6-126-55-119-116c4-43 31-83 82-94 29-7 64 2 93 25-69-8-93 34-79 72C-10-74 52-63 35-26 29-13 16-4 0 0Z"/>
+    <g id="veins" fill="none" stroke="url(#thread)" stroke-width=".7">
+      <path d="M1-2C-91-33-118-123-81-167c27-31 76-35 129-20"/><path d="M3-3C-83-38-110-121-72-166c26-30 69-34 119-21"/><path d="M5-4C-77-43-100-120-65-163c24-31 61-35 111-25"/><path d="M8-6C-67-46-94-120-58-161c20-29 58-33 99-27"/><path d="M11-8C-62-48-84-118-50-160c20-27 51-31 91-28"/><path d="M14-10C-49-50-74-116-43-158c19-26 52-30 81-30"/><path d="M17-12C-42-51-65-115-35-155c17-25 44-29 72-33"/><path d="M20-15C-33-51-54-114-28-151c16-23 35-31 63-36"/><path d="M23-18C-22-52-44-110-21-149c13-22 30-31 55-37"/><path d="M27-23C-13-55-37-109-15-146c11-20 25-31 50-40"/>
+    </g>
+    <g id="purple"><use href="#blade" fill="url(#silk)" stroke="#e2c7ff" stroke-opacity=".4"/><use href="#veins"/></g>
+    <g id="green"><use href="#blade" fill="url(#mint)" stroke="#ddffed" stroke-opacity=".55"/><use href="#veins"/></g>
+  </defs>
+  <path fill="url(#base)" d="M0 0h660v620H0z"/>
+  <path fill="url(#grid)" d="M0 0h660v620H0z"/>
+  <ellipse cx="344" cy="309" rx="326" ry="302" fill="url(#wash)"/>
+  <g stroke="#d6c2fc" stroke-opacity=".27">
+    <circle cx="330" cy="310" r="238"/><circle cx="330" cy="310" r="256" stroke-dasharray="2 8"/><circle cx="330" cy="310" r="178"/>
+    <path d="M330 36v548M56 310h548M145 125l370 370m0-370-370 370" stroke-dasharray="2 7"/>
+    <ellipse cx="330" cy="310" rx="290" ry="120" transform="rotate(-31 330 310)"/>
+  </g>
+  <g transform="translate(330 310)" filter="url(#shadow)">
+    <use href="#purple" transform="rotate(7)"/><use href="#green" transform="rotate(67)"/><use href="#purple" transform="rotate(127)"/><use href="#purple" transform="rotate(187)"/><use href="#green" transform="rotate(247)"/><use href="#purple" transform="rotate(307)"/>
+    <circle r="42" stroke="#d6ffe8" stroke-opacity=".42"/><circle r="32" fill="#28224a" stroke="#d6ffe8" stroke-opacity=".78"/>
+    <circle r="23" fill="url(#center)"/><path d="M-13 0h7l4-8 5 15 4-7h6" stroke="#273654" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g fill="#ddffd6"><circle cx="151" cy="150" r="3"/><circle cx="544" cy="214" r="4"/><circle cx="509" cy="462" r="3"/><circle cx="102" cy="380" r="3"/><circle cx="361" cy="74" r="2"/></g>
+  <g stroke="#e9daff" stroke-opacity=".8" stroke-linecap="round"><path d="M102 198v18m-9-9h18m408-86v16m-8-8h16M163 492v18m-9-9h18m398-140v18m-9-9h18"/></g>
+</svg>
