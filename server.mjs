@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer, request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
@@ -5,6 +6,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const host = "127.0.0.1";
+const dist = new URL("./dist/", import.meta.url);
 const assets = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
@@ -31,7 +33,15 @@ function reply(res, status, message) {
   res.end(JSON.stringify({ message }));
 }
 
-export function createFrontServer(apiUrl) {
+export function frontendPort() {
+  const port = Number(process.env.FRONT_PORT || 5173);
+  if (!Number.isInteger(port) || port < 1 || port > 65535)
+    throw new Error("FRONT_PORT must be between 1 and 65535");
+  return port;
+}
+
+// Both Vite's development server and the local dist server use this proxy.
+export function createLocalProxy(apiUrl) {
   const upstream = new URL(apiUrl);
   if (
     !["http:", "https:"].includes(upstream.protocol) ||
@@ -48,13 +58,9 @@ export function createFrontServer(apiUrl) {
     );
   }
   const send = upstream.protocol === "https:" ? httpsRequest : httpRequest;
-  return createServer(async (req, res) => {
+  return (req, res, next) => {
     res.setHeader("x-content-type-options", "nosniff");
     res.setHeader("referrer-policy", "no-referrer");
-    res.setHeader(
-      "content-security-policy",
-      "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
-    );
     const localPort = req.socket.localPort;
     const localHosts = [`${host}:${localPort}`, `localhost:${localPort}`];
     if (
@@ -140,41 +146,48 @@ export function createFrontServer(apiUrl) {
       req.pipe(proxy);
       return;
     }
-    const modulePath =
-      /^\/src\/(?:app|(?:core|shared|features)\/[a-z-]+)\.mjs$/.test(
-        url.pathname,
-      );
-    const asset =
-      assets.get(url.pathname) ??
-      (modulePath
-        ? [url.pathname.slice(1), "text/javascript; charset=utf-8"]
-        : null);
-    if (!asset) return reply(res, 404, "Page not found.");
-    if (!readOnly) return reply(res, 405, "Method not allowed.");
-    try {
-      const bytes = await readFile(
-        new URL(`./public/${asset[0]}`, import.meta.url),
-      );
-      res.writeHead(200, {
-        "content-type": asset[1],
-        "content-length": bytes.length,
-        "cache-control": "no-store",
-      });
-      res.end(req.method === "HEAD" ? undefined : bytes);
-    } catch (error) {
-      if (error.code === "ENOENT") return reply(res, 404, "Asset not found.");
-      reply(res, 500, "Unable to read the frontend asset.");
-    }
+    return next(url.pathname, readOnly);
+  };
+}
+
+export function createFrontServer(apiUrl) {
+  const proxy = createLocalProxy(apiUrl);
+  return createServer((req, res) => {
+    res.setHeader(
+      "content-security-policy",
+      "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    );
+    proxy(req, res, (pathname, readOnly) => serveDist(res, pathname, readOnly, req.method === "HEAD"));
   });
+}
+
+async function serveDist(res, pathname, readOnly, isHead) {
+  const bundle = /^\/assets\/[a-zA-Z0-9_-]+-[a-zA-Z0-9_-]{8}\.(js|css)$/.exec(pathname);
+  const asset = assets.get(pathname) ?? (bundle && [pathname.slice(1),
+    bundle[1] === "js" ? "text/javascript; charset=utf-8" : "text/css; charset=utf-8"]);
+  if (!asset) return reply(res, 404, "Page not found.");
+  if (!readOnly) return reply(res, 405, "Method not allowed.");
+  try {
+    const bytes = await readFile(new URL(asset[0], dist));
+    res.writeHead(200, {
+      "content-type": asset[1],
+      "content-length": bytes.length,
+      "cache-control": "no-store",
+    });
+    res.end(isHead ? undefined : bytes);
+  } catch (error) {
+    if (error.code === "ENOENT") return reply(res, 404, "Asset not found.");
+    reply(res, 500, "Unable to read the frontend asset.");
+  }
 }
 
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
-  const port = Number(process.env.FRONT_PORT || 5173);
-  if (!Number.isInteger(port) || port < 1 || port > 65535)
-    throw new Error("FRONT_PORT must be between 1 and 65535");
+  if (!existsSync(new URL("index.html", dist)))
+    throw new Error("The React build is missing. Run npm run build before npm start.");
+  const port = frontendPort();
   const apiUrl = process.env.API_URL || "http://localhost:5080";
   const server = createFrontServer(apiUrl);
   server.on("error", (error) => {

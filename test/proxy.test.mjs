@@ -19,6 +19,7 @@ test("frontend serves its own assets and forwards API reads and authenticated wr
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       res.setHeader("content-type", "application/json");
+      res.setHeader("set-cookie", "not-forwarded=1");
       res.statusCode = req.method === "POST" ? 201 : 200;
       res.end(
         JSON.stringify({
@@ -35,7 +36,14 @@ test("frontend serves its own assets and forwards API reads and authenticated wr
   assert.equal(page.status, 200);
   const markup = await page.text();
   assert.match(markup, /lang="fa" dir="rtl"/);
-  assert.match(markup, /href="atelier\.css"/);
+  assert.match(markup, /href="\/atelier\.css"/);
+  const reactBundle = markup.match(/src="(\/assets\/[^"/]+\.js)"/)?.[1];
+  assert.ok(reactBundle, "index references the built React bundle");
+  const bundle = await fetch(base + reactBundle);
+  assert.equal(bundle.status, 200);
+  assert.match(bundle.headers.get("content-type"), /^text\/javascript/);
+  assert.match(await bundle.text(), /auth\/login/);
+  assert.match(page.headers.get("content-security-policy"), /script-src 'self'/);
   const theme = await fetch(`${base}/atelier.css`);
   assert.equal(theme.status, 200);
   assert.match(theme.headers.get("content-type"), /^text\/css/);
@@ -44,13 +52,8 @@ test("frontend serves its own assets and forwards API reads and authenticated wr
   assert.equal(illustration.status, 200);
   assert.match(illustration.headers.get("content-type"), /^image\/svg\+xml/);
   assert.match(await illustration.text(), /^<svg\b/);
-  const module = await fetch(`${base}/src/features/admin.mjs`);
-  assert.match(module.headers.get("content-type"), /text\/javascript/);
-  assert.match(await module.text(), /export function admin/);
-  assert.equal(
-    (await fetch(`${base}/src/features/not-an-asset.mjs`)).status,
-    404,
-  );
+  assert.equal((await fetch(`${base}/src/features/admin.mjs`)).status, 404);
+  assert.equal((await fetch(`${base}/src/main.jsx`)).status, 404);
   const read = await fetch(`${base}/api/Education/topics?pageSize=1`);
   assert.equal(read.status, 200);
   assert.equal((await read.json()).url, "/api/Education/topics?pageSize=1");
@@ -81,6 +84,7 @@ test("frontend serves its own assets and forwards API reads and authenticated wr
     body: loginBody,
   });
   assert.equal(login.headers.get("cache-control"), "no-store");
+  assert.equal(login.headers.get("set-cookie"), null);
   assert.deepEqual(await login.json(), {
     url: "/api/auth/login",
     body: loginBody,
